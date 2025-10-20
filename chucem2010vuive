@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chúc mừng 20/10 – Vườn Tulip cho Tuyết Anh</title>
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    height: 100vh;
+    background: linear-gradient(to top, #fce4ec 0%, #fff0f7 60%);
+    font-family: 'Segoe UI', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  h1 {
+    font-size: 2.2rem;
+    color: #e91e63;
+    margin-bottom: 10px;
+    text-shadow: 0 0 10px rgba(233,30,99,0.3);
+  }
+
+  p {
+    color: #880e4f;
+    font-size: 1.1rem;
+    text-align: center;
+    max-width: 500px;
+  }
+
+  canvas {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100vw;
+    height: 60vh;
+  }
+
+  .heart {
+    font-size: 40px;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.2); opacity: 0.7; }
+  }
+</style>
+</head>
+<body>
+  <h1>🌷 Chúc mừng 20/10 🌷</h1>
+  <p>Gửi đến <b>Tuyết Anh</b> – chúc bạn luôn xinh đẹp, rạng rỡ và tràn đầy yêu thương!  
+  Mong mọi điều tốt đẹp nhất sẽ nở rộ quanh bạn như khu vườn tulip hôm nay 💖</p>
+  <div class="heart">💞</div>
+
+  <canvas id="tulipGarden"></canvas>
+
+  <script>
+    const canvas = document.getElementById('tulipGarden');
+    const ctx = canvas.getContext('2d');
+    canvas.width = innerWidth;
+    canvas.height = innerHeight * 0.6;
+
+    function drawTulip(x, y, stemColor, petalColor) {
+      // Stem
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x, y - 80);
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = stemColor;
+      ctx.stroke();
+
+      // Leaves
+      ctx.beginPath();
+      ctx.ellipse(x - 10, y - 40, 15, 25, Math.PI / 4, 0, 2 * Math.PI);
+      ctx.fillStyle = '#6ab04c';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.ellipse(x + 10, y - 50, 15, 25, -Math.PI / 4, 0, 2 * Math.PI);
+      ctx.fill();
+
+      // Tulip petals
+      ctx.beginPath();
+      ctx.moveTo(x, y - 80);
+      ctx.bezierCurveTo(x - 20, y - 120, x - 20, y - 140, x, y - 120);
+      ctx.bezierCurveTo(x + 20, y - 140, x + 20, y - 120, x, y - 80);
+      ctx.closePath();
+      ctx.fillStyle = petalColor;
+      ctx.fill();
+    }
+
+    function randomTulip() {
+      const colors = ['#ff6699', '#ff9966', '#ff66cc', '#ff3366', '#ffb6c1'];
+      const stems = ['#2e8b57', '#3cb371', '#228b22'];
+      const count = 25;
+      for (let i = 0; i < count; i++) {
+        const x = Math.random() * canvas.width;
+        const y = canvas.height - Math.random() * 50;
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        const stem = stems[Math.floor(Math.random() * stems.length)];
+        drawTulip(x, y, stem, color);
+      }
+    }
+
+    function drawBackground() {
+      // Grass
+      const gradient = ctx.createLinearGradient(0, canvas.height - 100, 0, canvas.height);
+      gradient.addColorStop(0, '#a8e063');
+      gradient.addColorStop(1, '#56ab2f');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, canvas.height - 100, canvas.width, 100);
+    }
+
+    function initGarden() {
+      drawBackground();
+      randomTulip();
+    }
+
+    initGarden();
+
+    // Floating petals
+    const petals = Array.from({length: 20}).map(() => ({
+      x: Math.random() * innerWidth,
+      y: Math.random() * innerHeight,
+      emoji: ['🌸', '💗', '🌷'][Math.floor(Math.random()*3)],
+      speed: 0.5 + Math.random()
+    }));
+
+    function animatePetals() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawBackground();
+      randomTulip();
+      petals.forEach(p => {
+        ctx.font = '20px serif';
+        ctx.fillText(p.emoji, p.x, p.y);
+        p.y += p.speed;
+        if (p.y > innerHeight * 0.6) p.y = -20;
+      });
+      requestAnimationFrame(animatePetals);
+    }
+
+    animatePetals();
+  </script>
+</body>
+</html>
